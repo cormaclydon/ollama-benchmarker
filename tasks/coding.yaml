@@ -1,0 +1,120 @@
+# Coding Tasks - Test code generation and understanding
+
+- id: code_completion_function
+  category: coding
+  description: Complete a fibonacci function
+  prompt: |
+    Complete this Python function:
+
+    def fibonacci(n):
+        """Return the nth fibonacci number."""
+        # Your code here
+  expected_keywords:
+    - return
+    - if
+  min_length: 50
+  max_length: 500
+  max_tokens: 300
+  temperature: 0.2
+
+- id: bug_fix_off_by_one
+  category: coding
+  description: Fix an off-by-one error
+  prompt: |
+    Fix the bug in this code:
+
+    def sum_list(numbers):
+        total = 0
+        for i in range(len(numbers) + 1):
+            total += numbers[i]
+        return total
+  expected_keywords:
+    - range
+    - len
+  max_tokens: 300
+  temperature: 0.1
+
+- id: code_explanation
+  category: coding
+  description: Explain list comprehension
+  prompt: |
+    Explain what this code does:
+
+    result = [x**2 for x in range(10) if x % 2 == 0]
+  expected_keywords:
+    - list
+    - comprehension
+    - even
+    - square
+  min_length: 100
+  max_tokens: 400
+  temperature: 0.3
+
+- id: code_refactor
+  category: coding
+  description: Refactor nested loops
+  prompt: |
+    Refactor this code to be more Pythonic:
+
+    result = []
+    for i in range(10):
+        if i % 2 == 0:
+            result.append(i * i)
+  expected_keywords:
+    - list
+    - comprehension
+  max_tokens: 300
+  temperature: 0.2
+
+- id: code_write_class
+  category: coding
+  description: Write a simple class
+  prompt: |
+    Write a Python class called `Counter` with:
+    - An `__init__` method that sets count to 0
+    - An `increment` method that adds 1 to count
+    - A `get_count` method that returns the current count
+  expected_keywords:
+    - class
+    - def
+    - self
+    - __init__
+    - return
+  min_length: 100
+  max_tokens: 400
+  temperature: 0.2
+
+- id: code_debug_logic
+  category: coding
+  description: Debug a logical error
+  prompt: |
+    This function should return True if n is a prime number, but it has bugs. Fix it:
+
+    def is_prime(n):
+        if n < 2:
+            return True
+        for i in range(2, n):
+            if n % i == 0:
+                return True
+        return False
+  expected_keywords:
+    - return
+    - False
+    - True
+  max_tokens: 400
+  temperature: 0.1
+
+- id: code_algorithm
+  category: coding
+  description: Implement binary search
+  prompt: |
+    Write a Python function called `binary_search` that takes a sorted list and a target value,
+    and returns the index of the target if found, or -1 if not found.
+  expected_keywords:
+    - def
+    - while
+    - return
+    - mid
+  min_length: 100
+  max_tokens: 500
+  temperature: 0.2

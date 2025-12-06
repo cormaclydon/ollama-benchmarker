@@ -1,0 +1,77 @@
+# Creative Tasks - Test creative writing and generation
+
+- id: creative_story_short
+  category: creative
+  description: Write a short story about a robot
+  prompt: |
+    Write a short story (2-3 paragraphs) about a robot learning to paint.
+  min_length: 200
+  max_length: 1000
+  max_tokens: 500
+  temperature: 0.8
+
+- id: creative_poem
+  category: creative
+  description: Write a haiku about coding
+  prompt: |
+    Write a haiku (5-7-5 syllables) about programming or coding.
+  min_length: 20
+  max_length: 200
+  max_tokens: 100
+  temperature: 0.9
+
+- id: creative_dialogue
+  category: creative
+  description: Write a dialogue between two characters
+  prompt: |
+    Write a short dialogue (5-6 exchanges) between a chef and a customer who received the wrong order.
+  min_length: 150
+  max_length: 800
+  max_tokens: 400
+  temperature: 0.7
+
+- id: creative_description
+  category: creative
+  description: Describe a scene vividly
+  prompt: |
+    Describe a thunderstorm in a forest using vivid sensory details (sight, sound, smell, touch).
+    Write 2-3 sentences.
+  min_length: 100
+  max_length: 500
+  max_tokens: 300
+  temperature: 0.8
+
+- id: creative_rewrite
+  category: creative
+  description: Rewrite in different style
+  prompt: |
+    Rewrite this sentence in a more formal, academic style:
+
+    "The experiment totally bombed because we messed up the measurements."
+  min_length: 30
+  max_length: 200
+  max_tokens: 150
+  temperature: 0.6
+
+- id: creative_metaphor
+  category: creative
+  description: Create a metaphor
+  prompt: |
+    Create an original metaphor that compares learning a new skill to something in nature.
+    Explain why the comparison works.
+  min_length: 50
+  max_length: 300
+  max_tokens: 200
+  temperature: 0.8
+
+- id: creative_ending
+  category: creative
+  description: Complete a story
+  prompt: |
+    Complete this story with a surprising twist ending (2-3 sentences):
+
+    "Sarah had been searching for the treasure for ten years. When she finally opened the ancient chest, she found..."
+  min_length: 50
+  max_length: 300
+  max_tokens: 200
+  temperature: 0.9

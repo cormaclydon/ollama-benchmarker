@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ollama Benchmark Results</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-info {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .meta-item {
+            padding: 0.5rem;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+
+        .meta-item strong {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        tr:hover {
+            background: var(--bg);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-coding {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-reasoning {
+            background: #fae8ff;
+            color: #86198f;
+        }
+
+        .badge-creative {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .result-card {
+            border-left: 4px solid var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-metrics {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .result-metrics span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        details {
+            margin-top: 1rem;
+        }
+
+        summary {
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        summary:hover {
+            color: var(--primary-dark);
+        }
+
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            margin: 0.5rem 0;
+        }
+
+        .prompt-label, .response-label {
+            font-weight: 600;
+            margin: 1rem 0 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .model-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .model-tab {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .model-tab:hover {
+            border-color: var(--primary);
+        }
+
+        .model-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Ollama Model Benchmark Results</h1>
+                <p class="meta-info">Performance comparison across {{ models|length }} model(s)</p>
+            </div>
+        </div>
+
+        {% if metadata %}
+        <div class="card">
+            <h2>System Information</h2>
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <strong>Platform</strong>
+                    {{ metadata.platform }} {{ metadata.platform_release | default('') }}
+                </div>
+                <div class="meta-item">
+                    <strong>Processor</strong>
+                    {{ metadata.processor }}
+                </div>
+                <div class="meta-item">
+                    <strong>CPU Cores</strong>
+                    {{ metadata.cpu_count }} ({{ metadata.cpu_count_physical | default('?') }} physical)
+                </div>
+                <div class="meta-item">
+                    <strong>Memory</strong>
+                    {{ "%.1f"|format(metadata.total_memory_gb) }} GB total
+                </div>
+                <div class="meta-item">
+                    <strong>GPU</strong>
+                    {{ metadata.gpu }}
+                </div>
+                <div class="meta-item">
+                    <strong>Python</strong>
+                    {{ metadata.python_version }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>Summary</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Speed (tok/s)</th>
+                        <th>Latency (ms)</th>
+                        <th>Quality</th>
+                        <th>Memory (MB)</th>
+                        <th>Success Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for model, data in models.items() %}
+                    <tr>
+                        <td><strong>{{ model }}</strong></td>
+                        <td>{{ "%.1f"|format(data.avg_tokens_per_second) }}</td>
+                        <td>{{ "%.0f"|format(data.avg_latency_ms) }}</td>
+                        <td>{{ "%.2f"|format(data.avg_quality_score) }}</td>
+                        <td>{{ "%.0f"|format(data.avg_memory_mb) }}</td>
+                        <td>
+                            <span class="badge {% if data.success_rate >= 0.9 %}badge-success{% else %}badge-warning{% endif %}">
+                                {{ "%.0f"|format(data.success_rate * 100) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="charts-grid">
+            <div class="card">
+                <h3>Speed Comparison</h3>
+                <div class="chart-container">
+                    <canvas id="speedChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Quality Scores</h3>
+                <div class="chart-container">
+                    <canvas id="qualityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="card">
+                <h3>Latency Comparison</h3>
+                <div class="chart-container">
+                    <canvas id="latencyChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Success Rate</h3>
+                <div class="chart-container">
+                    <canvas id="successChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Performance by Category</h2>
+            {% for model, data in models.items() %}
+            <h3>{{ model }}</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Tasks</th>
+                        <th>Avg Speed (tok/s)</th>
+                        <th>Avg Quality</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category, cat_data in data.by_category.items() %}
+                    <tr>
+                        <td>
+                            <span class="badge badge-{{ category }}">{{ category | capitalize }}</span>
+                        </td>
+                        <td>{{ cat_data.count }}</td>
+                        <td>{{ "%.1f"|format(cat_data.avg_tokens_per_second) }}</td>
+                        <td>{{ "%.2f"|format(cat_data.avg_quality_score) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <h2>Detailed Results</h2>
+            {% for result in results[:30] %}
+            <div class="card result-card">
+                <div class="result-header">
+                    <h3>{{ result.task_id }}</h3>
+                    <span class="badge badge-{{ result.category }}">{{ result.category }}</span>
+                </div>
+                <p><strong>Model:</strong> {{ result.model }}</p>
+                <div class="result-metrics">
+                    <span><strong>Speed:</strong> {{ "%.1f"|format(result.tokens_per_second) }} tok/s</span>
+                    <span><strong>Quality:</strong> {{ "%.2f"|format(result.quality_score) }}</span>
+                    <span><strong>Latency:</strong> {{ "%.0f"|format(result.latency_ms) }}ms</span>
+                    <span><strong>Tokens:</strong> {{ result.tokens_generated }}</span>
+                </div>
+                <details>
+                    <summary>Show prompt & response</summary>
+                    <p class="prompt-label">Prompt:</p>
+                    <pre>{{ result.prompt[:500] }}{% if result.prompt|length > 500 %}...{% endif %}</pre>
+                    <p class="response-label">Response:</p>
+                    <pre>{{ result.response[:1000] }}{% if result.response|length > 1000 %}...{% endif %}</pre>
+                </details>
+            </div>
+            {% endfor %}
+            {% if results|length > 30 %}
+            <p class="meta-info"><em>... and {{ results|length - 30 }} more results (see JSON for complete data)</em></p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Metrics Guide</h2>
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <strong>Tokens/Second</strong>
+                    Higher is better. Indicates how fast the model generates output.
+                </div>
+                <div class="meta-item">
+                    <strong>Latency</strong>
+                    Lower is better. Total time to complete the response in milliseconds.
+                </div>
+                <div class="meta-item">
+                    <strong>Quality Score</strong>
+                    0.0 to 1.0 scale based on keyword matching, code validity, and reasoning structure.
+                </div>
+                <div class="meta-item">
+                    <strong>Success Rate</strong>
+                    Percentage of tasks completed without errors.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chartData = {{ chart_data | tojson }};
+
+        const colors = [
+            'rgba(99, 102, 241, 0.8)',
+            'rgba(34, 197, 94, 0.8)',
+            'rgba(245, 158, 11, 0.8)',
+            'rgba(239, 68, 68, 0.8)',
+            'rgba(168, 85, 247, 0.8)',
+            'rgba(20, 184, 166, 0.8)',
+            'rgba(249, 115, 22, 0.8)',
+            'rgba(236, 72, 153, 0.8)'
+        ];
+
+        const borderColors = colors.map(c => c.replace('0.8', '1'));
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        };
+
+        new Chart(document.getElementById('speedChart'), {
+            type: 'bar',
+            data: {
+                labels: chartData.models,
+                datasets: [{
+                    label: 'Tokens/Second',
+                    data: chartData.speed,
+                    backgroundColor: colors,
+                    borderColor: borderColors,
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                ...chartOptions,
+                plugins: {
+                    ...chartOptions.plugins,
+                    title: { display: false }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('qualityChart'), {
+            type: 'bar',
+            data: {
+                labels: chartData.models,
+                datasets: [{
+                    label: 'Quality Score (%)',
+                    data: chartData.quality,
+                    backgroundColor: colors,
+                    borderColor: borderColors,
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    ...chartOptions.scales,
+                    y: { ...chartOptions.scales.y, max: 100 }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('latencyChart'), {
+            type: 'bar',
+            data: {
+                labels: chartData.models,
+                datasets: [{
+                    label: 'Latency (ms)',
+                    data: chartData.latency,
+                    backgroundColor: colors,
+                    borderColor: borderColors,
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: chartOptions
+        });
+
+        new Chart(document.getElementById('successChart'), {
+            type: 'doughnut',
+            data: {
+                labels: chartData.models,
+                datasets: [{
+                    data: chartData.success_rate,
+                    backgroundColor: colors,
+                    borderColor: '#ffffff',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

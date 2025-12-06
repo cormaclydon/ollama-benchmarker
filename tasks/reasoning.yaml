@@ -1,0 +1,113 @@
+# Reasoning Tasks - Test logical thinking and problem solving
+
+- id: logic_puzzle_syllogism
+  category: reasoning
+  description: Syllogism logic problem
+  prompt: |
+    If all roses are flowers and some flowers fade quickly, can we conclude that some roses fade quickly?
+    Explain your reasoning step by step.
+  expected_keywords:
+    - cannot
+    - conclude
+  min_length: 100
+  max_tokens: 400
+  temperature: 0.3
+
+- id: math_word_problem
+  category: reasoning
+  description: Speed and distance calculation
+  prompt: |
+    A train travels 120 miles in 2 hours. If it maintains the same speed, how far will it travel in 5 hours?
+    Show your work step by step.
+  expected_keywords:
+    - speed
+    - "60"
+    - "300"
+    - miles
+  max_tokens: 300
+  temperature: 0.1
+
+- id: logic_sequence
+  category: reasoning
+  description: Number sequence pattern
+  prompt: |
+    What is the next number in this sequence: 2, 6, 12, 20, 30, ?
+    Explain the pattern.
+  expected_keywords:
+    - "42"
+    - pattern
+  min_length: 50
+  max_tokens: 300
+  temperature: 0.2
+
+- id: reasoning_analogy
+  category: reasoning
+  description: Analogy completion
+  prompt: |
+    Complete this analogy and explain your reasoning:
+
+    Book is to Reading as Fork is to ___
+  expected_keywords:
+    - eating
+  min_length: 50
+  max_tokens: 300
+  temperature: 0.3
+
+- id: math_percentage
+  category: reasoning
+  description: Percentage calculation
+  prompt: |
+    A store has a 25% off sale. If an item originally costs $80, what is the sale price?
+    Show your calculation.
+  expected_keywords:
+    - "60"
+    - "20"
+  max_tokens: 250
+  temperature: 0.1
+
+- id: logic_deduction
+  category: reasoning
+  description: Logical deduction puzzle
+  prompt: |
+    Alice, Bob, and Carol each have a different pet: a cat, a dog, or a fish.
+    - Alice is allergic to fur.
+    - Bob's pet can bark.
+
+    Who has which pet? Explain your reasoning.
+  expected_keywords:
+    - Alice
+    - fish
+    - Bob
+    - dog
+    - Carol
+    - cat
+  min_length: 100
+  max_tokens: 400
+  temperature: 0.2
+
+- id: math_algebra
+  category: reasoning
+  description: Solve algebraic equation
+  prompt: |
+    Solve for x: 3x + 7 = 22
+    Show each step of your solution.
+  expected_keywords:
+    - "5"
+    - subtract
+  max_tokens: 250
+  temperature: 0.1
+
+- id: reasoning_causation
+  category: reasoning
+  description: Cause and effect analysis
+  prompt: |
+    "Ice cream sales and drowning deaths both increase in summer. Does this mean ice cream causes drowning?"
+
+    Explain why or why not, identifying the logical concept involved.
+  expected_keywords:
+    - correlation
+    - causation
+    - temperature
+  min_length: 100
+  max_tokens: 400
+  temperature: 0.3
